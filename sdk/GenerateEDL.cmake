@@ -34,7 +34,7 @@ function(add_gint_edl TARGET)
   # Unique hosted aliases avoid pulling private duplicate gint graphics code
   # into the payload. Their absolute-zero relocations are resolved by D01.
   file(APPEND "${IMPORT_SCRIPT}"
-    "PROVIDE(_edl_native_dsubimage = 0);\nPROVIDE(_edl_native_dgetpixel = 0);\n")
+    "PROVIDE(_edl_native_dsubimage = 0);\nPROVIDE(_edl_native_dgetpixel = 0);\nPROVIDE(_edl_native_dpixel = 0);\nPROVIDE(_edl_native_dline = 0);\n")
   add_executable(${TARGET} ${ARGN} "${_EDL_SDK_DIR}/gint_start.c" "${_EDL_SDK_DIR}/gint_fs.c")
   set_target_properties(${TARGET} PROPERTIES SUFFIX ".edl" RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
   target_include_directories(${TARGET} PRIVATE "${_EDL_SDK_DIR}" "${GINT_EXWORD_INCLUDE_DIR}")
