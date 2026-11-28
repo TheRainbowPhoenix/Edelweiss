@@ -8,4 +8,8 @@
 void edl_native_dsubimage(int x, int y, const image_t *image, int left, int top, int width,
                           int height, int flags);
 int edl_native_dgetpixel(int x, int y);
+/* Resident-only fast ink operations. Do not call plain dpixel/dline from
+   a payload: libgint-edl would pull in a second local graphics renderer. */
+void edl_native_dpixel(int x, int y, int color);
+void edl_native_dline(int x1, int y1, int x2, int y2, int color);
 #endif
