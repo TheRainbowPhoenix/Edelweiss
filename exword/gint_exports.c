@@ -47,6 +47,16 @@ int edl_resolve_gint(void *ctx, const char *name, uint32_t *address)
     /* Explicit hosted-only ABI aliases. There are no same-name functions
        in libgint-edl, so a payload cannot accidentally link its own
        graphics stack instead of calling the active resident's VRAM. */
+    if (!strcmp(name, "_edl_native_dpixel"))
+    {
+        *address = (uint32_t)(uintptr_t)&dpixel;
+        return 0;
+    }
+    if (!strcmp(name, "_edl_native_dline"))
+    {
+        *address = (uint32_t)(uintptr_t)&dline;
+        return 0;
+    }
     if (!strcmp(name, "_edl_native_dsubimage"))
     {
         *address = (uint32_t)(uintptr_t)&dsubimage;
