@@ -57,6 +57,7 @@ int edl_resolve_gint(void *ctx, const char *name, uint32_t *address)
     (void)ctx;
     if (!strcmp(name, "_edl_native_dupdate_rect")) { *address=(uintptr_t)payload_update_rect; return 0; }
     if (!strcmp(name, "_edl_native_touch_fast")) { *address=(uintptr_t)touch_exword_set_fast; return 0; }
+    if (!strcmp(name, "_edl_native_touch_stabilize")) { *address=(uintptr_t)touch_exword_set_stabilizer; return 0; }
     /* Explicit hosted-only ABI aliases. There are no same-name functions
        in libgint-edl, so a payload cannot accidentally link its own
        graphics stack instead of calling the active resident's VRAM. */
@@ -107,6 +108,7 @@ void edl_gint_cleanup(void)
     if (owned_rtc)
         rtc_periodic_disable();
     owned_rtc = 0;
+    touch_exword_set_stabilizer(0);
     touch_exword_set_fast(0);
     getkey_set_feature_function(NULL);
 }
