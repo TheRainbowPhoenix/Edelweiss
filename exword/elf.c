@@ -149,13 +149,40 @@ struct relocation
     void *rctx;
     uint32_t size, base, end, delta, shoff;
     unsigned shnum;
+    unsigned section_index[8];
+    unsigned char section_data[8][40];
+    unsigned symbol_index[32], symbol_table[32];
+    unsigned char symbol_data[32][16];
     const struct edl_image *image;
     edl_write_fn write;
     void *wctx;
 };
 static int section(struct relocation *r, unsigned index, unsigned char s[40])
 {
-    return index >= r->shnum ? -1 : r->read(r->rctx, r->shoff + index * 40u, s, 40);
+    if (index >= r->shnum)
+        return -1;
+    unsigned slot = index % 8;
+    if (r->section_index[slot] != index + 1)
+    {
+        if (r->read(r->rctx, r->shoff + index * 40u, r->section_data[slot], 40))
+            return -1;
+        r->section_index[slot] = index + 1;
+    }
+    memcpy(s, r->section_data[slot], 40);
+    return 0;
+}
+static int symbol(struct relocation *r, uint32_t table, uint32_t index, unsigned char sym[16])
+{
+    unsigned slot = index % 32;
+    if (r->symbol_index[slot] != index + 1 || r->symbol_table[slot] != table)
+    {
+        if (r->read(r->rctx, table + index * 16u, r->symbol_data[slot], 16))
+            return -1;
+        r->symbol_index[slot] = index + 1;
+        r->symbol_table[slot] = table;
+    }
+    memcpy(sym, r->symbol_data[slot], 16);
+    return 0;
 }
 static int file_word(struct relocation *r, uint32_t address, uint32_t *offset)
 {
@@ -250,10 +277,13 @@ static int relocate(struct relocation *r, int apply)
             if (kind != 1 && kind != 2)
                 return -1; /* DIR32, REL32 only */
             uint32_t index = info >> 8, offset;
-            if (index >= u32(symbols + 20) / 16 ||
-                r->read(r->rctx, u32(symbols + 16) + index * 16, sym, sizeof sym) || address & 3 ||
-                address < u32(target + 12) ||
-                !within(address - u32(target + 12), 4, u32(target + 20)))
+            if (index >= u32(symbols + 20) / 16)
+                return -1;
+            if (symbol(r, u32(symbols + 16), index, sym))
+                return -1;
+            if ((address & 3) || address < u32(target + 12))
+                return -1;
+            if (!within(address - u32(target + 12), 4, u32(target + 20)))
                 return -1;
             unsigned shndx = u16(sym + 14);
             /* All relocation destinations and symbols were checked in the
