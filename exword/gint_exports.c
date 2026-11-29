@@ -41,9 +41,22 @@ static const struct binding bindings[] = {
 #include "../sdk/gint_imports.def"
 #undef EDL_GINT_SYMBOL
 };
+static void payload_update_rect(int x1,int y1,int x2,int y2)
+{
+    if(x1<0)x1=0;
+    if(y1<0)y1=0;
+    if(x2>=DWIDTH)x2=DWIDTH-1;
+    if(y2>=DHEIGHT)y2=DHEIGHT-1;
+    if(x1>x2||y1>y2)return;
+    uint16_t *vram;
+    dgetvram(&vram,NULL);
+    r61523_display_rect(vram,x1,x2,y1,y2);
+}
 int edl_resolve_gint(void *ctx, const char *name, uint32_t *address)
 {
     (void)ctx;
+    if (!strcmp(name, "_edl_native_dupdate_rect")) { *address=(uintptr_t)payload_update_rect; return 0; }
+    if (!strcmp(name, "_edl_native_touch_fast")) { *address=(uintptr_t)touch_exword_set_fast; return 0; }
     /* Explicit hosted-only ABI aliases. There are no same-name functions
        in libgint-edl, so a payload cannot accidentally link its own
        graphics stack instead of calling the active resident's VRAM. */
@@ -94,5 +107,6 @@ void edl_gint_cleanup(void)
     if (owned_rtc)
         rtc_periodic_disable();
     owned_rtc = 0;
+    touch_exword_set_fast(0);
     getkey_set_feature_function(NULL);
 }
