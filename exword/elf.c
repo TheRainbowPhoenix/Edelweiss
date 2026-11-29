@@ -277,10 +277,13 @@ static int relocate(struct relocation *r, int apply)
             if (kind != 1 && kind != 2)
                 return -1; /* DIR32, REL32 only */
             uint32_t index = info >> 8, offset;
-            if (index >= u32(symbols + 20) / 16 ||
-                symbol(r, u32(symbols + 16), index, sym) || address & 3 ||
-                address < u32(target + 12) ||
-                !within(address - u32(target + 12), 4, u32(target + 20)))
+            if (index >= u32(symbols + 20) / 16)
+                return -1;
+            if (symbol(r, u32(symbols + 16), index, sym))
+                return -1;
+            if ((address & 3) || address < u32(target + 12))
+                return -1;
+            if (!within(address - u32(target + 12), 4, u32(target + 20)))
                 return -1;
             unsigned shndx = u16(sym + 14);
             /* All relocation destinations and symbols were checked in the
