@@ -50,7 +50,9 @@ static void payload_update_rect(int x1,int y1,int x2,int y2)
     if(x1>x2||y1>y2)return;
     uint16_t *vram;
     dgetvram(&vram,NULL);
+    touch_exword_note_contact();
     r61523_display_rect(vram,x1,x2,y1,y2);
+    touch_exword_note_contact();
 }
 int edl_resolve_gint(void *ctx, const char *name, uint32_t *address)
 {
