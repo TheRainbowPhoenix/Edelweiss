@@ -1,7 +1,7 @@
 name: EX-word Edelweiss
 on:
   push:
-    branches: [edelweiss]
+    branches: [edelweiss, takeover]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -50,6 +50,8 @@ jobs:
           /tmp/test-memory
           cc -std=c11 -Wall -Wextra -Werror exword/scratch.c tests/scratch_test.c -o /tmp/test-scratch
           /tmp/test-scratch
+          cc -std=c11 -Wall -Wextra -Werror tests/takeover_test.c -o /tmp/test-takeover
+          /tmp/test-takeover
           cc -std=c11 -Wall -Wextra -Werror exword/read_cache.c tests/read_cache_test.c -o /tmp/test-cache
           /tmp/test-cache
   build:
@@ -70,6 +72,8 @@ jobs:
           /tmp/test-relocation
           cc -std=c11 -Wall -Wextra -Werror exword/scratch.c tests/scratch_test.c -o /tmp/test-scratch
           /tmp/test-scratch
+          cc -std=c11 -Wall -Wextra -Werror tests/takeover_test.c -o /tmp/test-takeover
+          /tmp/test-takeover
           cc -std=c11 -Wall -Wextra -Werror exword/read_cache.c tests/read_cache_test.c -o /tmp/test-cache
           /tmp/test-cache
           cc -std=c11 -Wall -Wextra -Werror -Itests/mock \
@@ -174,4 +178,6 @@ jobs:
             build-exword/*.edl
             build-exword/exword/*.map
             build-exword/exword/edl.ld
+            build-exword/edelweiss_takeover
+            build-exword/edelweiss-takeover.d01
           if-no-files-found: warn
