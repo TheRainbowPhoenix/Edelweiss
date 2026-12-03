@@ -7,9 +7,10 @@ This codebase is adapted from [MPM](https://git.planet-casio.com/PlaneteCasio/mp
 
 **Experimental hardware build:** The generic `syscall_ae` scratch
 execution path has been **disabled**. The A8500 ROM demonstrably writes to
-that shared scratch during native work. Executing from it is unsafe. Only
-the fingerprinted A8500/D6600 P1 RAM arenas remain active until a genuine
-native memory lease can be verified. Cross-build success is not proof of
+that shared scratch during native work. Executing from it is unsafe. This
+branch uses the established A8500/D6600 P1 borrowed arenas by RAM size,
+not ROM identity; contents need not be zero and no bulk wipe is performed.
+These are not native allocations. Cross-build success is not proof of
 device safety.
 
 
@@ -25,14 +26,14 @@ precondition for launching an EDL: only queued gestures are cleared.
 Use the **Edelweiss-ja/cn** packages from the successful workflow run for
 this feature branch, **not** the older `edelweiss` release branch.
 Install the single `EDELW` folder and launch its EBrew menu. Then try
-`large-demo.edl`, and exit back to the EX-word shell. On the separate
+`large-demo.edl`, then exit the launcher to soft-reboot to ROM. On the separate
 example-template test branch, install its `EXMPL` folder to test
 `main.edl` (standard gint drawing, timer, heap, and input).
 
 Start with a device that can be recovered and backed up. A generic
 `syscall_ae` result only proves a plausible RAM span, not its lifetime
 or exclusive use. If the screen freezes, the program crashes, content is
-corrupted, or the shell does not return cleanly, stop testing and report
+corrupted, or the device does not reboot cleanly, stop testing and report
 the model/ROM version and the behavior.
 
 ## Install and try
