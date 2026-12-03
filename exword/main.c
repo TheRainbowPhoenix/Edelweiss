@@ -194,13 +194,10 @@ int main(void)
     int profile_rc = edl_profile_init();
     if (profile_rc)
     {
-        message(profile_rc == -10 ? "Edelweiss: unsupported firmware"
-                                  : "Edelweiss: RAM check failed",
-                profile_rc == -10 ? "No compatible syscall AE buffer or legacy profile."
-                                  : "Extended payload RAM is occupied or mirrored.",
+        message("Edelweiss: RAM check failed",
+                profile_rc == -15 ? "Unknown SDRAM geometry." : "No usable SDRAM arena.",
                 profile_rc);
-        touch_exword_quit();
-        return -2;
+        edl_reboot();
     }
     api.arena_start = edl_active_arena.arena_start;
     api.arena_end = edl_active_arena.arena_end;
@@ -212,8 +209,7 @@ int main(void)
         message("Edelweiss: payload missing",
                 "Place main.edl or EBrew.edl beside this D01 in _CONTENT.", -11);
         edl_profile_release();
-        touch_exword_quit();
-        return -2;
+        edl_reboot();
     }
     memcpy(active, boot, sizeof active);
     const char *leaf = strrchr(boot, '\\');

@@ -52,6 +52,8 @@ jobs:
           /tmp/test-scratch
           cc -std=c11 -Wall -Wextra -Werror tests/takeover_test.c -o /tmp/test-takeover
           /tmp/test-takeover
+          cc -std=c11 -Wall -Wextra -Werror tests/profile_layout_test.c -o /tmp/test-profile-layout
+          /tmp/test-profile-layout
           cc -std=c11 -Wall -Wextra -Werror exword/read_cache.c tests/read_cache_test.c -o /tmp/test-cache
           /tmp/test-cache
   build:
@@ -74,6 +76,8 @@ jobs:
           /tmp/test-scratch
           cc -std=c11 -Wall -Wextra -Werror tests/takeover_test.c -o /tmp/test-takeover
           /tmp/test-takeover
+          cc -std=c11 -Wall -Wextra -Werror tests/profile_layout_test.c -o /tmp/test-profile-layout
+          /tmp/test-profile-layout
           cc -std=c11 -Wall -Wextra -Werror exword/read_cache.c tests/read_cache_test.c -o /tmp/test-cache
           /tmp/test-cache
           cc -std=c11 -Wall -Wextra -Werror -Itests/mock \

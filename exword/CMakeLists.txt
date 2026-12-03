@@ -10,7 +10,9 @@ endif()
 include(../sdk/GenerateEDL.cmake)
 
 add_executable(edelweiss main.c fs.c paths.c profile.c firmware.c scratch.c read_cache.c gint_exports.c native.S ../sdk/reboot.S elf.c memory.c)
-target_compile_definitions(edelweiss PRIVATE EDL_APPID="${EDL_APPID}")
+set(EDL_HOSTED_RAM_BYTES "0" CACHE STRING "Verified hosted SDRAM size (0=auto)")
+target_compile_definitions(edelweiss PRIVATE EDL_APPID="${EDL_APPID}"
+  EDL_HOSTED_RAM_BYTES=${EDL_HOSTED_RAM_BYTES})
 target_compile_options(edelweiss PRIVATE -Wall -Wextra -Os -flto=auto
   -fno-pic -fno-pie -fno-stack-protector)
 target_link_options(edelweiss PRIVATE -flto=auto -nostdlib -no-pie

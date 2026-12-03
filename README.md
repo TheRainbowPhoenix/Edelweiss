@@ -73,6 +73,7 @@ EBrew discovers `*.edl` in each application's `_CONTENT` folder under
 ## Experimental takeover branch
 
 See [the full SDRAM takeover contract](docs/TAKEOVER.md). Normal OS-backed
-EDLs retain their firmware arenas; the separate, opt-in standalone D01
+EDLs retain known firmware arenas and try a generic SDRAM fallback on unknown ROMs;
+the separate, opt-in standalone D01
 abandons the OS and can use all verified SDRAM. Normal session completion
 uses the ROM soft reboot entry rather than returning to the menu.

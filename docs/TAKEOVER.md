@@ -2,12 +2,35 @@
 
 This branch has two deliberately separate boot contracts. The existing
 Edelweiss EDL loader, Toybox and MQuickJS still use live OS/gint services
-and their existing firmware-verified arenas. A normal completed session
+and either known firmware arenas or the new experimental generic SDRAM fallback. A normal completed session
 soft-reboots instead of returning to the Casio menu. The new
 `takeover.d01` is a separate, destructive, opt-in bare-metal
 bootloader. It does not call `edl_profile_init` or match ROM fingerprints.
 The old EDL ABI cannot run after takeover: its native calls, resident
 imports, stack, exception vectors and world-switch buffers are destroyed.
+
+## Hosted compatibility mode (Edelweiss / Toybox / MQuickJS)
+
+The ordinary application D01 no longer rejects unknown ROM fingerprints.
+Known profiles retain their original arenas and battery routines. For other
+ROMs the loader uses SDRAM controller geometry and tries 1 MiB windows,
+top-down in the upper half of RAM. Every candidate must be zero-filled,
+outside the resident D01, gint RAM and VRAM, and outside currently valid
+ITLB/UTLB physical mappings in both native and gint worlds. A restored
+word probe per 4 KiB page rejects sampled power-of-two aliasing and
+unwritable memory. No unknown-ROM battery routine is called. No scratch
+syscall buffer is reused. A failed geometry or memory check still refuses
+execution; no firmware name is a required match. For independently
+verified alternate SDRAM sizes, configure `-DEDL_HOSTED_RAM_BYTES=0x...`
+in the application build (4–64 MiB power of two, supported CS3 bus type).
+
+This is explicitly an experimental heuristic, not an OS allocation or a
+proof that a later native callback will not use those pages. Test with
+read-only commands first, preferably in an emulator or on a backed-up
+device. Do not write flash or ROM as an experiment; the arena is volatile
+SDRAM only. A warm reboot cannot undo a disk or flash write or repair
+storage corruption. Normal and handled-error exits reboot to ROM.
+The standalone full-SDRAM loader below is still separate.
 
 ## Build and test
 
