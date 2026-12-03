@@ -3,17 +3,18 @@
 #include "scratch.h"
 #include "takeover_layout.h"
 
-/* Generic hosted fallback: only propose complete 1 MiB windows in the
-   upper half of the configured SDRAM. Geometry alone is NOT ownership. */
+/* Reuse the two established borrowed arenas by hardware RAM size.
+   Other explicitly verified sizes use the nearest compatible layout. */
 #define EDL_HOSTED_WINDOW 0x00100000u
 
-static inline int edl_hosted_candidate(uint32_t ram, unsigned index, struct edl_arena *out)
+static inline int edl_hosted_layout(uint32_t ram, struct edl_arena *out)
 {
     if (!out || ram < EDL_TAKEOVER_MIN_RAM || ram > EDL_TAKEOVER_MAX_RAM)
         return -1;
-    if ((ram & (ram - 1u)) || index >= ram / EDL_HOSTED_WINDOW / 2u)
+    if (ram & (ram - 1u))
         return -1;
-    uint32_t end = EDL_TAKEOVER_BASE + ram - index * EDL_HOSTED_WINDOW;
+    uint32_t offset = ram >= 0x1000000u ? 0x800000u : ram - EDL_HOSTED_WINDOW;
+    uint32_t end = EDL_TAKEOVER_BASE + offset + EDL_HOSTED_WINDOW;
     *out = (struct edl_arena){0};
     out->arena_start = end - EDL_HOSTED_WINDOW;
     out->arena_end = end - EDL_SCRATCH_PAGE;

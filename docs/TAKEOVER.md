@@ -1,36 +1,36 @@
 # Experimental one-way SDRAM takeover
 
 This branch has two deliberately separate boot contracts. The existing
-Edelweiss EDL loader, Toybox and MQuickJS still use live OS/gint services
-and either known firmware arenas or the new experimental generic SDRAM fallback. A normal completed session
+Edelweiss EDL loader, Toybox, TinyKing and MQuickJS still use live OS/gint services
+and fixed borrowed SDRAM arenas. A normal completed session
 soft-reboots instead of returning to the Casio menu. The new
 `takeover.d01` is a separate, destructive, opt-in bare-metal
 bootloader. It does not call `edl_profile_init` or match ROM fingerprints.
 The old EDL ABI cannot run after takeover: its native calls, resident
 imports, stack, exception vectors and world-switch buffers are destroyed.
 
-## Hosted compatibility mode (Edelweiss / Toybox / MQuickJS)
+## Hosted compatibility mode (Edelweiss / Toybox / TinyKing / MQuickJS)
 
-The ordinary application D01 no longer rejects unknown ROM fingerprints.
-Known profiles retain their original arenas and battery routines. For other
-ROMs the loader uses SDRAM controller geometry and tries 1 MiB windows,
-top-down in the upper half of RAM. Every candidate must be zero-filled,
-outside the resident D01, gint RAM and VRAM, and outside currently valid
-ITLB/UTLB physical mappings in both native and gint worlds. A restored
-word probe per 4 KiB page rejects sampled power-of-two aliasing and
-unwritable memory. No unknown-ROM battery routine is called. No scratch
-syscall buffer is reused. A failed geometry or memory check still refuses
-execution; no firmware name is a required match. For independently
-verified alternate SDRAM sizes, configure `-DEDL_HOSTED_RAM_BYTES=0x...`
-in the application build (4–64 MiB power of two, supported CS3 bus type).
+The ordinary application D01 selects a fixed borrowed 1 MiB arena from
+the configured SDRAM size, regardless of ROM identity: 8 MiB uses
+0x8c700000–0x8c800000, and 16 MiB uses 0x8c800000–0x8c900000.
+There is no zero-content requirement, free-memory search or bulk wipe
+on entry/exit. Only normal ELF segment loading and BSS initialization
+write the program's memory. The resident D01, gint RAM and VRAM must not
+overlap the arena; a restored word probe per page checks hardware
+aliasing and writability. ROM fingerprints only select optional
+battery/diagnostic routines; syscall AE scratch is not reused.
+For independently verified other SDRAM sizes, configure
+`-DEDL_HOSTED_RAM_BYTES=0x...` (4–64 MiB power of two, supported CS3 bus
+type); 4 MiB uses the last MiB, >=16 MiB uses the established 16 MiB
+layout. These other sizes are untested.
 
-This is explicitly an experimental heuristic, not an OS allocation or a
-proof that a later native callback will not use those pages. Test with
-read-only commands first, preferably in an emulator or on a backed-up
-device. Do not write flash or ROM as an experiment; the arena is volatile
-SDRAM only. A warm reboot cannot undo a disk or flash write or repair
-storage corruption. Normal and handled-error exits reboot to ROM.
-The standalone full-SDRAM loader below is still separate.
+Borrowed RAM may contain live OS state, so this is not an allocator
+lease. Native I/O could still conflict with the arena. Normal and
+handled-error exits reboot to ROM rather than returning to the menu;
+a reboot cannot undo storage writes or repair filesystem corruption.
+The standalone full-SDRAM loader below is a separate opt-in target,
+not used by ordinary hosted packages.
 
 ## Build and test
 
