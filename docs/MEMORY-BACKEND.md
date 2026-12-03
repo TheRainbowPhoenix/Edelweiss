@@ -1,5 +1,10 @@
 # Allocator-backed MMU loading (experimental backend)
 
+**Takeover branch note:** The historical fail-closed firmware policy below
+remains the policy of the original branch. The `takeover` branch now has an
+experimental geometry-based hosted fallback for unknown ROMs. See
+[TAKEOVER.md](TAKEOVER.md). The syscall-AE buffer remains prohibited.
+
 **Hardware stop-ship finding (2026-11-21):** A8500 firmware directly writes
 to the range returned by syscall `0xae` selector 3. For example,
 `FUN_802c7b80` clears `DAT_ac3c2024` over `0x100004` bytes, and
