@@ -127,6 +127,7 @@ jobs:
           set -euo pipefail
           git clone --depth=1 --branch perf-exword \
             https://github.com/TheRainbowPhoenix/gint-exword.git /tmp/gint-src
+          git -C /tmp/gint-src checkout f725284510a838f72f8b8e3df67d44d0d7874151
           cmake -S /tmp/gint-src -B /tmp/gint-build \
             -DCMAKE_TOOLCHAIN_FILE=/tmp/fxsdk-exword/lib/cmake/fxsdk/EXWORD.cmake \
             -DCMAKE_INSTALL_PREFIX=/tmp/gint-exword \
