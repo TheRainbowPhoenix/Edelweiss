@@ -4,7 +4,7 @@ This branch has two deliberately separate boot contracts. The existing
 Edelweiss EDL loader, Toybox and MQuickJS still use live OS/gint services
 and their existing firmware-verified arenas. A normal completed session
 soft-reboots instead of returning to the Casio menu. The new
-`edelweiss-takeover.d01` is a separate, destructive, opt-in bare-metal
+`takeover.d01` is a separate, destructive, opt-in bare-metal
 bootloader. It does not call `edl_profile_init` or match ROM fingerprints.
 The old EDL ABI cannot run after takeover: its native calls, resident
 imports, stack, exception vectors and world-switch buffers are destroyed.
@@ -14,8 +14,9 @@ imports, stack, exception vectors and world-switch buffers are destroyed.
 Configure the usual EX-word fxSDK/gint toolchain, with
 `-DEDL_BUILD_TAKEOVER=ON` (default when building the bundled examples).
 Build target `edelweiss_takeover` and install the generated
-`edelweiss-takeover.d01` as a D01 add-in using the device's ordinary
-installation mechanism. The default embedded smoke program checks that
+`takeover.d01` as a D01 add-in using the device's ordinary
+installation mechanism, or install the generated JP/CN `TAKOV` package
+when building with `EDL_BUILD_PACKAGES=ON`. The default embedded smoke program checks that
 all SDRAM beyond the program was cleared, then jumps to the ROM reset
 entry; on failure it hangs. Run on a backed-up device or emulator first.
 EXE confirms takeover; EXIT cancels before any destructive operation.
@@ -27,6 +28,14 @@ dependencies. It is embedded in the D01; the 128 KiB D01 size limit
 includes the bootloader, so the initial image is necessarily small.
 The resulting program may use the entire external SDRAM after handoff.
 Larger initial images and native storage drivers are future work.
+For C programs, `sdk/takeover.ld` and `sdk/takeover.h` provide a minimal
+freestanding ABI. Link with the EX-word SH compiler using
+`-ffreestanding -fno-pic -fno-pie -nostdlib -Wl,-T,sdk/takeover.ld`, then
+`sh-elf-objcopy -O binary program.elf program.bin`. The entry must use
+`EDL_TAKEOVER_ENTRY` and return normally or explicitly reboot. There is
+no libc, constructors, or gint in this bare-metal ABI. The image's BSS
+is already zeroed by the loader. Use the runtime RAM size to place any
+large dynamic allocations below the live stack.
 
 The loader derives the initial RAM size from the CS3 SDRAM controller
 geometry, not the model name or firmware signature. The supplied ROMs

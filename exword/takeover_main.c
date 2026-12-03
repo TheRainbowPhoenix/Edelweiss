@@ -67,8 +67,9 @@ int main(void)
 {
     if (isSH3())
         return refuse("SH7305-class CPU required");
-    uint32_t ram = edl_takeover_ram_bytes(SH7305_BSC.CS3BCR.lword, SH7305_BSC.SDCR.lword,
-                                         EDL_TAKEOVER_RAM_BYTES);
+    uint32_t bcr = SH7305_BSC.CS3BCR.lword;
+    uint32_t sdcr = SH7305_BSC.SDCR.lword;
+    uint32_t ram = edl_takeover_ram_bytes(bcr, sdcr, EDL_TAKEOVER_RAM_BYTES);
     uint32_t image_bytes = (uintptr_t)edl_takeover_image_end - (uintptr_t)edl_takeover_image;
     uint32_t commit_bytes = (uintptr_t)edl_takeover_commit_end - (uintptr_t)edl_takeover_commit;
     uint32_t stage_bytes = (uintptr_t)edl_takeover_stage_end - (uintptr_t)edl_takeover_stage;
@@ -108,7 +109,7 @@ int main(void)
             edl_soft_reboot();
 
     typedef void (*commit_fn)(uint32_t, uint32_t, uint32_t, uint32_t);
-    ((commit_fn)(uintptr_t)commit)(source, image_bytes, (EDL_TAKEOVER_BASE | 0x20000000u) + ram,
-                                  EDL_TAKEOVER_ILRAM);
+    uint32_t end = (EDL_TAKEOVER_BASE | 0x20000000u) + ram;
+    ((commit_fn)(uintptr_t)commit)(source, image_bytes, end, EDL_TAKEOVER_ILRAM);
     __builtin_unreachable();
 }

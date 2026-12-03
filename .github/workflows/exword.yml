@@ -146,7 +146,8 @@ jobs:
           cmake --build build-exword --parallel 2
           sh-elf-readelf -r build-exword/EBrew.edl | head -60 || true
           /tmp/check-edl build-exword/EBrew.edl build-exword/large-demo.edl
-          python3 tools/check_packages.py build-exword
+          python3 tools/check_packages.py build-exword --takeover
+          sh-elf-nm -n build-exword/edelweiss_takeover | grep '_edl_takeover_'
           sh-elf-objdump -d --disassemble=_edl_invoke build-exword/edelweiss
       - uses: actions/upload-artifact@v4
         with:
@@ -179,5 +180,5 @@ jobs:
             build-exword/exword/*.map
             build-exword/exword/edl.ld
             build-exword/edelweiss_takeover
-            build-exword/edelweiss-takeover.d01
+            build-exword/takeover.d01
           if-no-files-found: warn

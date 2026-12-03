@@ -46,7 +46,7 @@ if(EDL_BUILD_TAKEOVER)
     -Wl,--build-id=none -Wl,--no-warn-rwx-segments)
   target_link_libraries(edelweiss_takeover PRIVATE Gint::Gint)
   set_target_properties(edelweiss_takeover PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
-  generate_d01(TARGET edelweiss_takeover OUTPUT "${CMAKE_BINARY_DIR}/edelweiss-takeover.d01" MODULE takeov)
+  generate_d01(TARGET edelweiss_takeover OUTPUT "${CMAKE_BINARY_DIR}/takeover.d01" MODULE takeov)
 endif()
 
 # Templates can build just the resident bootstrap and provide their own ELF.
@@ -90,6 +90,13 @@ foreach(LOCALE IN ITEMS ja cn)
       "${CMAKE_BINARY_DIR}/packages/${LOCALE}/${EDL_APPID}/large-demo.edl"
     DEPENDS edelweiss_package_${LOCALE} EBrew large-demo VERBATIM)
 endforeach()
+
+if(EDL_BUILD_TAKEOVER)
+  generate_exword_package(TARGET edelweiss_takeover D01 "${CMAKE_BINARY_DIR}/takeover.d01"
+    APPID TAKOV TITLE "Edelweiss Takeover"
+    HTML_DIR "${EXWORD_METADATA_SOURCE}/html" OUTPUT_DIR "${CMAKE_BINARY_DIR}/packages"
+    LOCALES ja cn)
+endif()
 
 # The exact same bootstrap can be hidden inside another add-in. Its active
 # content ID selects EXMPL rather than the EDELW fallback compiled above.

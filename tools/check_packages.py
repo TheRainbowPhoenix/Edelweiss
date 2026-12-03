@@ -4,10 +4,13 @@ import sys
 
 base = Path(sys.argv[1])
 for locale in ('ja', 'cn'):
-    for appid, module, payloads in (
+    expected = (
         ('EDELW', 'edelweiss.d01', ('EBrew.edl', 'large-demo.edl')),
         ('EXMPL', 'example.d01', ('main.edl',)),
-    ):
+    )
+    if '--takeover' in sys.argv:
+        expected += (('TAKOV', 'takeover.d01', ()),)
+    for appid, module, payloads in expected:
         package = base / 'packages' / locale / appid
         image = (package / module).read_bytes()
         assert image[:16] == b'CASIODICPLUGIN10'
