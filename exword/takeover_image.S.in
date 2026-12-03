@@ -1,0 +1,8 @@
+.section .rodata.takeover_image,"a"
+.balign 4
+.global _edl_takeover_image
+.global _edl_takeover_image_end
+_edl_takeover_image:
+    .incbin "@EDL_TAKEOVER_IMAGE@"
+.balign 4, 0
+_edl_takeover_image_end:

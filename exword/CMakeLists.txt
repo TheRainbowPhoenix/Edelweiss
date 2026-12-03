@@ -9,7 +9,7 @@ endif()
 # ROM32A profile, shared by stage 0 and the payload linker. P1 bypasses the TLB.
 include(../sdk/GenerateEDL.cmake)
 
-add_executable(edelweiss main.c fs.c paths.c profile.c firmware.c scratch.c read_cache.c gint_exports.c native.S elf.c memory.c)
+add_executable(edelweiss main.c fs.c paths.c profile.c firmware.c scratch.c read_cache.c gint_exports.c native.S ../sdk/reboot.S elf.c memory.c)
 target_compile_definitions(edelweiss PRIVATE EDL_APPID="${EDL_APPID}")
 target_compile_options(edelweiss PRIVATE -Wall -Wextra -Os -flto=auto
   -fno-pic -fno-pie -fno-stack-protector)
@@ -19,6 +19,35 @@ target_link_options(edelweiss PRIVATE -flto=auto -nostdlib -no-pie
 target_link_libraries(edelweiss PRIVATE Gint::Gint)
 set_target_properties(edelweiss PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 generate_d01(TARGET edelweiss OUTPUT "${CMAKE_BINARY_DIR}/edelweiss.d01" MODULE edelw)
+
+# Standalone experimental loader; not the OS-backed EDL ABI.
+option(EDL_BUILD_TAKEOVER "Build the destructive standalone SDRAM loader" ${EDL_BUILD_PAYLOADS})
+set(EDL_TAKEOVER_IMAGE "" CACHE FILEPATH "Optional flat SH binary linked at 0x8c000000")
+set(EDL_TAKEOVER_RAM_BYTES "0" CACHE STRING "Verified SDRAM bytes override (0=auto)")
+if(EDL_BUILD_TAKEOVER)
+  set(TAKEOVER_IMAGE_SOURCE takeover_smoke.S)
+  if(EDL_TAKEOVER_IMAGE)
+    get_filename_component(EDL_TAKEOVER_IMAGE "${EDL_TAKEOVER_IMAGE}" ABSOLUTE)
+    if(NOT EXISTS "${EDL_TAKEOVER_IMAGE}")
+      message(FATAL_ERROR "EDL_TAKEOVER_IMAGE not found")
+    endif()
+    configure_file(takeover_image.S.in "${CMAKE_CURRENT_BINARY_DIR}/takeover_image.S" @ONLY)
+    set(TAKEOVER_IMAGE_SOURCE "${CMAKE_CURRENT_BINARY_DIR}/takeover_image.S")
+    set_source_files_properties("${TAKEOVER_IMAGE_SOURCE}" PROPERTIES
+      OBJECT_DEPENDS "${EDL_TAKEOVER_IMAGE}")
+  endif()
+  add_executable(edelweiss_takeover takeover_main.c takeover.S ../sdk/reboot.S
+    "${TAKEOVER_IMAGE_SOURCE}")
+  target_compile_definitions(edelweiss_takeover PRIVATE
+    EDL_TAKEOVER_RAM_BYTES=${EDL_TAKEOVER_RAM_BYTES})
+  target_compile_options(edelweiss_takeover PRIVATE -Wall -Wextra -Os
+    -fno-pic -fno-pie -fno-stack-protector)
+  target_link_options(edelweiss_takeover PRIVATE -nostdlib -no-pie
+    -Wl,--build-id=none -Wl,--no-warn-rwx-segments)
+  target_link_libraries(edelweiss_takeover PRIVATE Gint::Gint)
+  set_target_properties(edelweiss_takeover PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+  generate_d01(TARGET edelweiss_takeover OUTPUT "${CMAKE_BINARY_DIR}/edelweiss-takeover.d01" MODULE takeov)
+endif()
 
 # Templates can build just the resident bootstrap and provide their own ELF.
 if(NOT EDL_BUILD_PAYLOADS)

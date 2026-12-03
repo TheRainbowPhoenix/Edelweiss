@@ -69,3 +69,10 @@ content, keep the EDL adjacent to the D01:
 
 EBrew discovers `*.edl` in each application's `_CONTENT` folder under
 `\\drv0`, `\\drv0\CASIO`, `\\crd0\CASIO`, and `\\crd1\CASIO`.
+
+## Experimental takeover branch
+
+See [the full SDRAM takeover contract](docs/TAKEOVER.md). Normal OS-backed
+EDLs retain their firmware arenas; the separate, opt-in standalone D01
+abandons the OS and can use all verified SDRAM. Normal session completion
+uses the ROM soft reboot entry rather than returning to the menu.

@@ -1,4 +1,5 @@
 #include "host.h"
+#include "../sdk/reboot.h"
 #include <gint/display.h>
 #include <gint/keyboard.h>
 #include <gint/drivers/touch.h>
@@ -254,6 +255,5 @@ int main(void)
         memcpy(active, boot, sizeof active);
     }
     edl_profile_release();
-    touch_exword_quit();
-    return -2;
+    edl_reboot();
 }
